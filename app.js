@@ -72,14 +72,18 @@ const ratingZoneGroup = document.querySelector("#ratingZoneGroup");
 const statusMessage = document.querySelector("#statusMessage");
 const homeView = document.querySelector("#homeView");
 const calculatorView = document.querySelector("#calculatorView");
-const summaryStrip = document.querySelector("#summaryStrip");
+const testBonusHours = document.querySelector("#testBonusHours");
+const totalUnit = document.querySelector("#totalUnit");
+const totalAmountFormat = new Intl.NumberFormat("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const modeSwitcher = document.querySelector("#modeSwitcher");
+const actionsToggle = document.querySelector("#actionsToggle");
 const homeButton = document.querySelector("#homeButton");
 const resetButton = document.querySelector("#resetButton");
 const copyButton = document.querySelector("#copyButton");
 const printButton = document.querySelector("#printButton");
 const logoutButton = document.querySelector("#logoutButton");
 const themeToggle = document.querySelector("#themeToggle");
+const themeColor = document.querySelector('meta[name="theme-color"]');
 const roleBadge = document.querySelector("#roleBadge");
 const addScenarioButton = document.querySelector("#addScenarioButton");
 const clearScenariosButton = document.querySelector("#clearScenariosButton");
@@ -99,7 +103,6 @@ const tenureResultCard = document.querySelector("#tenureResultCard");
 const ratingResultCard = document.querySelector("#ratingResultCard");
 const levelResultCard = document.querySelector("#levelResultCard");
 const toast = document.querySelector("#toast");
-const APP_EYEBROW = "Розрахунок і порівняння зарплат";
 const ACTIVE_ACCESS_ROLES = new Set(["admin", "operator", "supervisor", "level4", "xd", "video", "iron", "sz", "psz", "msb", "meo", "fm", "concierge", "soft"]);
 const ACTIVE_CALCULATOR_KEYS = new Set(["service", "supervisor", "level4", "xd", "video", "iron", "sz", "psz", "msb", "meo", "fm", "concierge", "soft"]);
 
@@ -143,6 +146,10 @@ async function init() {
   printButton.addEventListener("click", printReport);
   logoutButton.addEventListener("click", logout);
   themeToggle.addEventListener("click", toggleTheme);
+  actionsToggle.addEventListener("click", () => {
+    const expanded = actionsToggle.getAttribute("aria-expanded") === "true";
+    actionsToggle.setAttribute("aria-expanded", String(!expanded));
+  });
   adminButton.addEventListener("click", () => navigateTo("/admin"));
   adminRefreshButton.addEventListener("click", renderAdminPanel);
   adminResetStatsButton.addEventListener("click", resetAdminStats);
@@ -186,6 +193,7 @@ async function hydrateSession() {
 }
 
 function renderRoute() {
+  actionsToggle.setAttribute("aria-expanded", "false");
   savedRecord = null; form.inert = false; document.querySelector("#savedRecordNotice").hidden = true;
   if (lastPayrollPayload) configurePayrollData(lastPayrollPayload);
   if (!accessSession) {
@@ -215,7 +223,6 @@ function renderRoute() {
   adminView.hidden = !isAdminRoute;
   homeView.hidden = !isHome;
   calculatorView.hidden = isHome || isAdminRoute;
-  summaryStrip.hidden = isHome || isAdminRoute;
   modeSwitcher.hidden = isHome || isAdminRoute;
   resetButton.hidden = isHome || isAdminRoute;
   copyButton.hidden = isHome || isAdminRoute;
@@ -230,7 +237,6 @@ function renderRoute() {
 
   if (isAdminRoute) {
     document.querySelector("#appTitle").textContent = "Адмін панель";
-    document.querySelector("#appEyebrow").textContent = APP_EYEBROW;
     renderAdminPanel();
     trackView("admin");
     return;
@@ -238,7 +244,6 @@ function renderRoute() {
 
   if (isHome) {
     document.querySelector("#appTitle").textContent = "Калькулятор ЗП";
-    document.querySelector("#appEyebrow").textContent = APP_EYEBROW;
     trackView("home");
     return;
   }
@@ -248,7 +253,6 @@ function renderRoute() {
   selectedRatingZone = inputs.ratingZone;
 
   document.querySelector("#appTitle").textContent = config.title;
-  document.querySelector("#appEyebrow").textContent = APP_EYEBROW;
   document.querySelector(".visual-panel h2").textContent = config.shortTitle;
   document.querySelector(".visual-panel .eyebrow").textContent = inputs.workSchedule ?? "2/2";
 
@@ -267,7 +271,6 @@ function renderAccessGate() {
   adminView.hidden = true;
   homeView.hidden = true;
   calculatorView.hidden = true;
-  summaryStrip.hidden = true;
   modeSwitcher.hidden = true;
   resetButton.hidden = true;
   copyButton.hidden = true;
@@ -277,7 +280,6 @@ function renderAccessGate() {
   logoutButton.hidden = true;
   roleBadge.hidden = true;
   document.querySelector("#appTitle").textContent = "Калькулятор ЗП";
-  document.querySelector("#appEyebrow").textContent = APP_EYEBROW;
 }
 
 function removeStaleStaticOptions() {
@@ -373,11 +375,21 @@ function renderAllowedChoices() {
 }
 
 function renderModeSwitcher() {
-  document.querySelectorAll("[data-mode-link]").forEach((link) => {
+  modeSwitcher.querySelectorAll("[data-mode-link]").forEach((link) => {
     const type = link.dataset.modeLink;
+    const isActive = type === calculatorType;
     link.hidden = !canAccessCalculator(type);
-    link.classList.toggle("is-active", type === calculatorType);
+    link.classList.toggle("is-active", isActive);
+    if (isActive) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   });
+
+  const activeLink = modeSwitcher.querySelector('[aria-current="page"]');
+  if (activeLink && modeSwitcher.scrollWidth > modeSwitcher.clientWidth) {
+    const viewport = modeSwitcher.getBoundingClientRect();
+    const link = activeLink.getBoundingClientRect();
+    modeSwitcher.scrollLeft += link.left - viewport.left - (viewport.width - link.width) / 2;
+  }
 }
 
 function getRouteType() {
@@ -435,7 +447,6 @@ function renderModeFields() {
 
 function renderModeLabels() {
   const taxLabel = `Податок ${formatPercent(CALCULATORS[calculatorType].taxRate)}`;
-  setText("#totalMainLabel", "На руки");
   setText("#totalGrossLabel", isGrossCalculator() ? "Разом з податком" : "Орієнтовно з податком");
   setText("#totalTaxLabel", taxLabel);
   setText("#baseResultLabel", isGrossCalculator() ? "ЗП чистими" : "До виплати ЗП");
@@ -445,6 +456,8 @@ function renderModeLabels() {
 
 function renderRatingButtons(activeZone) {
   ratingZoneGroup.innerHTML = ratingButtonsHtml(CALCULATORS, calculatorType, activeZone);
+  const activeLabel = ratingZoneGroup.querySelector('[aria-pressed="true"] .zone-name');
+  setText("#activeZoneLabel", activeLabel?.textContent ?? "");
 }
 
 function handleRatingClick(event) {
@@ -584,11 +597,14 @@ function readInputs() {
 }
 
 function renderResult(result) {
-  setText("#totalNet", formatCurrency(result.totalPay));
+  setText("#totalAmount", totalAmountFormat.format(roundMoney(result.totalPay)));
+  totalUnit.hidden = false;
   setText("#totalGross", formatCurrency(result.totalGross));
   setText("#totalTax", formatCurrency(result.tax));
   setText("#monthNorm", `${result.normHours} год`);
-  setText("#effectiveHours", roundMoney(result.effectiveHours));
+  setText("#summaryPeriod", [result.input.month, result.input.year].filter(Boolean).join(" "));
+  setText("#effectiveHours", `${roundMoney(result.effectiveHours).toLocaleString("uk-UA")} год`);
+  testBonusHours.hidden = !result.testHours;
   document.querySelector(".visual-panel .eyebrow").textContent = result.input.workSchedule ?? "2/2";
   setText("#baseNet", formatCurrency(result.basePay));
   setText("#tenureNet", formatCurrency(result.tenurePay));
@@ -1830,6 +1846,7 @@ function toggleTheme() {
 
 function setTheme(theme, persist) {
   document.documentElement.dataset.theme = theme;
+  themeColor.content = theme === "dark" ? "#171d2c" : "#f6f7fb";
   if (persist) {
     saveTheme(theme);
   }
@@ -1847,7 +1864,11 @@ function preferredTheme() {
 
 function invalidateResult(message) {
   currentResult=null;
-  for(const id of ['totalNet','totalGross','totalTax','monthNorm','baseNet','tenureNet','ratingBonus','levelBonus']) setText('#'+id,'—');
+  for (const id of ["totalAmount", "summaryPeriod", "effectiveHours", "totalGross", "totalTax", "monthNorm", "baseNet", "tenureNet", "ratingBonus", "levelBonus"]) {
+    setText(`#${id}`, "—");
+  }
+  totalUnit.hidden = true;
+  testBonusHours.hidden = true;
   for(const button of [copyButton,printButton,addScenarioButton,saveHistoryButton]) button.disabled=true;
   absenceGrid.innerHTML='';
   effectiveHourlyResult.hidden=true;

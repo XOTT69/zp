@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Калькулятор ЗП</title><meta name="theme-color" content="#176b50" /><link rel="manifest" href="/site.webmanifest" /><link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <title>Калькулятор ЗП</title>
+    <meta name="theme-color" content="#f6f7fb" />
+    <link rel="manifest" href="/site.webmanifest?v=69" />
+    <link rel="icon" href="/assets/icon.svg?v=69" type="image/svg+xml" />
     <meta
       name="description"
       content="Калькулятор зарплати для графіка 2/2 за ставками з 01.03.2026"
@@ -13,17 +16,18 @@
       content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <script src="./theme.js?v=68"></script>
-    <link rel="stylesheet" href="./styles.css?v=68" />
+    <link rel="stylesheet" href="./styles.css?v=69" />
   </head>
   <body>
     <a class="skip-link" href="#shellStart">До основного вмісту</a>
     <div class="shell" id="shellStart" tabindex="-1">
       <header class="topbar">
-        <div>
-          <p class="eyebrow" id="appEyebrow">Калькулятор зарплати</p>
+        <div class="brand">
+          <img src="/assets/icon.svg?v=69" width="36" height="36" alt="" />
           <h1 id="appTitle">Калькулятор ЗП</h1>
         </div>
-        <div class="top-actions">
+        <button class="ghost-button actions-toggle" id="actionsToggle" type="button" aria-controls="topActions" aria-expanded="false">Дії</button>
+        <div class="top-actions" id="topActions">
           <span class="role-pill" id="roleBadge" hidden></span>
           <button class="ghost-button theme-toggle" id="themeToggle" type="button" aria-pressed="false">Темна</button>
           <button class="ghost-button" id="adminButton" type="button">Адмін</button>
@@ -297,29 +301,18 @@
         </aside>
       </section>
 
-      <section class="summary-strip" id="summaryStrip" aria-label="Підсумок">
-        <div class="summary-main">
-          <span id="totalMainLabel">Загальна сума до виплати</span>
-          <strong id="totalNet">0 грн</strong>
-        </div>
-        <div>
-          <span id="totalGrossLabel">Сума з податком</span>
-          <strong id="totalGross">0 грн</strong>
-        </div>
-        <div>
-          <span id="totalTaxLabel">Податок 23%</span>
-          <strong id="totalTax">0 грн</strong>
-        </div>
-        <div>
-          <span>Норма</span>
-          <strong id="monthNorm">0 год</strong>
-        </div>
-      </section>
+      <main class="workspace" id="calculatorView" hidden>
+        <section class="summary-strip" id="summaryStrip" aria-labelledby="totalMainLabel">
+          <h2 id="totalMainLabel">До виплати</h2>
+          <strong id="totalNet" aria-live="polite"><span id="totalAmount">—</span> <span id="totalUnit" class="summary-unit" hidden>₴</span></strong>
+          <div class="summary-meta">
+            <span id="summaryPeriod">—</span>
+            <span><span class="visually-hidden">Оплачувані години </span><span id="effectiveHours">—</span></span>
+          </div>
+        </section>
 
-      <main class="workspace" id="calculatorView">
         <section class="panel inputs-panel" aria-labelledby="inputTitle">
           <div class="section-heading">
-            <p class="eyebrow">Дані</p>
             <h2 id="inputTitle">Параметри розрахунку</h2>
           </div>
 
@@ -339,7 +332,7 @@
                 <input name="actualHours" type="text" inputmode="decimal" />
               </label>
 
-              <fieldset class="field full schedule-toggle" data-feature="workSchedule">
+              <fieldset class="field schedule-toggle" data-feature="workSchedule">
                 <legend>Графік</legend>
                 <div class="radio-segmented" id="workScheduleGroup">
                   <label>
@@ -353,18 +346,8 @@
                 </div>
               </fieldset>
 
-              <label class="toggle-field" data-feature="tests">
-                <input name="testsHigh" type="checkbox" />
-                <span>Тести більше 80%</span>
-              </label>
-
-              <div class="metric-tile">
-                <span>Години в розрахунку</span>
-                <strong id="effectiveHours">0</strong>
-              </div>
-
               <fieldset class="field full">
-                <legend>Зона рейтингу</legend>
+                <legend>Зона рейтингу <span class="active-zone-label" id="activeZoneLabel"></span></legend>
                 <div class="segmented" id="ratingZoneGroup"></div>
               </fieldset>
 
@@ -388,6 +371,12 @@
                   readonly
                   aria-readonly="true"
                 />
+              </label>
+
+              <label class="toggle-field test-option full" data-feature="tests">
+                <input name="testsHigh" type="checkbox" />
+                <span>Тести більше 80%</span>
+                <span class="test-bonus" id="testBonusHours" aria-hidden="true" hidden>+1 год</span>
               </label>
             </div>
 
@@ -501,6 +490,24 @@
         </section>
 
         <section class="result-stack" aria-label="Результати">
+          <details class="panel summary-details" open>
+            <summary>Деталі розрахунку</summary>
+            <dl>
+              <div>
+                <dt id="totalGrossLabel">Разом з податком</dt>
+                <dd id="totalGross">—</dd>
+              </div>
+              <div>
+                <dt id="totalTaxLabel">Податок</dt>
+                <dd id="totalTax">—</dd>
+              </div>
+              <div>
+                <dt>Норма годин</dt>
+                <dd id="monthNorm">—</dd>
+              </div>
+            </dl>
+          </details>
+
           <div class="visual-panel" hidden>
             <img src="./assets/payroll-dashboard.png" alt="" />
             <div>
@@ -511,8 +518,7 @@
 
           <section class="panel result-panel" aria-labelledby="resultTitle">
             <div class="section-heading">
-              <p class="eyebrow">Результат</p>
-              <h2 id="resultTitle">Деталізація</h2>
+              <h2 id="resultTitle">Склад зарплати</h2>
               <p class="rules-version" id="rulesVersion"></p>
             </div>
 
@@ -591,6 +597,6 @@
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script type="module" src="./app.js?v=68"></script>
+    <script type="module" src="./app.js?v=69"></script>
   </body>
 </html>
