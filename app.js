@@ -1152,7 +1152,7 @@ function getLevelBonusDisplayValue(result) {
 }
 
 function hasTestsInput(type = calculatorType) {
-  return CALCULATORS[type]?.hasTests !== false && (CALCULATORS[type]?.reference || (type !== "video" && type !== "iron"));
+  return CALCULATORS[type]?.hasTests !== false && (CALCULATORS[type]?.reference || type !== "video");
 }
 
 function hasWorkScheduleInput(type = calculatorType) {
