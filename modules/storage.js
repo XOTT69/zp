@@ -2,6 +2,7 @@ import { RULE_SOURCE_POLICY, defaultRulesSource } from './rule-sources.js';
 
 const STORAGE_KEY_PREFIX = "zp-2-2-calculator-inputs";
 const THEME_STORAGE_KEY = "zp-theme";
+const IRON_TEST_BONUS_VERSION = 1;
 let storageIdentity = '';
 export function setStorageIdentity(subject) { storageIdentity = subject && !subject.startsWith('role:') ? subject : ''; }
 function storagePrefix() { return storageIdentity ? `${STORAGE_KEY_PREFIX}-user-${encodeURIComponent(storageIdentity)}` : STORAGE_KEY_PREFIX; }
@@ -27,7 +28,9 @@ export function loadCalculatorInputs(type, defaults, clampZone) {
 }
 
 export function saveCalculatorInputs(type, inputs) {
-  safeSet(inputStorageKey(type), JSON.stringify({...inputs, ruleSourcePolicy: RULE_SOURCE_POLICY}));
+  const saved = { ...inputs, ruleSourcePolicy: RULE_SOURCE_POLICY };
+  if (type === "iron") saved.ironTestBonusVersion = IRON_TEST_BONUS_VERSION;
+  safeSet(inputStorageKey(type), JSON.stringify(saved));
 }
 
 export function loadScenarios(type) {
@@ -109,7 +112,8 @@ function migrateSavedInputs(type, saved, defaults) {
       saved.level = defaults.level;
     }
   }
-  if (type === "iron") saved.testsHigh = false;
+  // A legacy checked flag was ignored while the IRON bonus was disabled.
+  if (type === "iron" && saved.ironTestBonusVersion !== IRON_TEST_BONUS_VERSION) saved.testsHigh = false;
   if (type === "iron" && saved.rulesSource === 'our') {
     if (Number(saved.firstHalfHours) === 82.5) saved.firstHalfHours = defaults.firstHalfHours;
     if (Number(saved.secondHalfHours) === 82.5) saved.secondHalfHours = defaults.secondHalfHours;
