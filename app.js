@@ -104,7 +104,7 @@ const ratingResultCard = document.querySelector("#ratingResultCard");
 const levelResultCard = document.querySelector("#levelResultCard");
 const toast = document.querySelector("#toast");
 const ACTIVE_ACCESS_ROLES = new Set(["admin", "operator", "supervisor", "level4", "xd", "video", "iron", "sz", "psz", "msb", "meo", "fm", "concierge", "soft"]);
-const ACTIVE_CALCULATOR_KEYS = new Set(["service", "supervisor", "level4", "xd", "video", "iron", "sz", "psz", "msb", "meo", "fm", "concierge", "soft"]);
+const ACTIVE_CALCULATOR_KEYS = new Set(["service", "monoservice", "supervisor", "level4", "xd", "video", "iron", "sz", "psz", "msb", "meo", "fm", "concierge", "soft"]);
 
 let calculatorType = null;
 let selectedRatingZone = 1;
