@@ -20,6 +20,10 @@
       "destination": "/api/page?path=/service"
     },
     {
+      "source": "/monoservice",
+      "destination": "/api/page?path=/monoservice"
+    },
+    {
       "source": "/supervisor",
       "destination": "/api/page?path=/supervisor"
     },
