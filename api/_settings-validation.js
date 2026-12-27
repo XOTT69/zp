@@ -1,4 +1,4 @@
-const CALCULATORS = new Set(["service", "supervisor", "level4", "xd", "video", "iron", "sz", "psz", "msb", "meo", "fm", "concierge", "soft"]);
+const CALCULATORS = new Set(["service", "monoservice", "supervisor", "level4", "xd", "video", "iron", "sz", "psz", "msb", "meo", "fm", "concierge", "soft"]);
 const MONTHS = new Set(["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"]);
 const LEVELS = new Set(["level1", "level2", "level3"]);
 const SCHEDULES = new Set(["2/2", "5/2"]);

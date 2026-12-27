@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import { readSessionFromCookie } from "./_auth.js";
 import { getSessionForRole } from "./_payroll-data.js";
 
-const APP_PATHS = new Set(["/", "/login", "/admin", "/service", "/supervisor", "/level4", "/xd", "/video", "/iron", "/sz", "/psz", "/msb", "/meo", "/fm", "/concierge", "/soft"]);
-const CALCULATOR_PATHS = new Set(["/service", "/supervisor", "/level4", "/xd", "/video", "/iron", "/sz", "/psz", "/msb", "/meo", "/fm", "/concierge", "/soft"]);
+const APP_PATHS = new Set(["/", "/login", "/admin", "/service", "/monoservice", "/supervisor", "/level4", "/xd", "/video", "/iron", "/sz", "/psz", "/msb", "/meo", "/fm", "/concierge", "/soft"]);
+const CALCULATOR_PATHS = new Set(["/service", "/monoservice", "/supervisor", "/level4", "/xd", "/video", "/iron", "/sz", "/psz", "/msb", "/meo", "/fm", "/concierge", "/soft"]);
 const ROOT_DIR = dirname(dirname(fileURLToPath(import.meta.url)));
 
 export default async function handler(req, res) {

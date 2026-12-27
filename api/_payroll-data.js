@@ -404,6 +404,29 @@ export const PAYROLL_CONFIG = {
   }
 };
 
+PAYROLL_CONFIG.calculators.monoservice = {
+  ...PAYROLL_CONFIG.calculators.service,
+  title: "ЗП Моносервіс",
+  shortTitle: "Моносервіс",
+  source: "Таблиці зон рейтингу та структури доходу від 01.12.2026",
+  scheduleOptions: [{ value: "2/2", label: "2/2 по 12 год" }],
+  defaultWorkSchedule: "2/2",
+  scheduleMonthHours: { "2/2": Object.fromEntries(MONTHS.map(({ name }) => [name, 180])) },
+  ratingBonusByZone: { 1: 23062, 2: 20290, 3: 17494, 4: 16105, 5: 14715 },
+  defaultInputs: {
+    ...PAYROLL_CONFIG.calculators.service.defaultInputs,
+    workSchedule: "2/2", actualHours: 180, testsHigh: false,
+    ratingZone: 3, level: "level1", salary: 12497,
+    nightHours: 0, holidayHours: 0, doubleHours: 0,
+    tenureYears: 0, firstHalfHours: 90, secondHalfHours: 90,
+    ratingFirstPart: 0
+  },
+  levelBonusRules: {
+    level2: { maxZoneExclusive: 4, amount: 2787 },
+    level3: { underZone3: 5574, zone3: 2787 }
+  }
+};
+
 export const REFERENCE_CALCULATORS = makeReferenceCalculators(PAYROLL_CONFIG.calculators);
 for (const [key, config] of Object.entries(REFERENCE_CALCULATORS)) {
   if (!PAYROLL_CONFIG.calculators[key]) PAYROLL_CONFIG.calculators[key] = config;
