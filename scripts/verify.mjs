@@ -465,6 +465,31 @@ const negativeInputResult = calculatePayroll({
   tenureYears: 0
 }, "service");
 
+const monoserviceZoneChecks = [
+  [1, 35559],
+  [2, 32787],
+  [3, 29991],
+  [4, 28602],
+  [5, 27212]
+].map(([ratingZone, expected]) => {
+  const result = calculatePayroll({
+    month: "Грудень",
+    workSchedule: "2/2",
+    actualHours: 180,
+    testsHigh: false,
+    ratingZone,
+    level: "level1",
+    salary: 12497,
+    nightHours: 0,
+    holidayHours: 0,
+    doubleHours: 0,
+    fines: 0,
+    taxiAmount: 0,
+    tenureYears: 0
+  }, "monoservice");
+  return [[`monoservice.zone${ratingZone}.income`, result.totalPay, expected], [`monoservice.zone${ratingZone}.variable`, result.ratingBonus, expected - 12497]];
+}).flat();
+
 const monthNormChecks = MONTHS.map((month) => [
   `month.${month.name}.hours`,
   month.hours,
@@ -480,6 +505,9 @@ const checks = [
   ["service.normHours", serviceResult.normHours, 165],
   ["service.effectiveHours", serviceResult.effectiveHours, 188],
   ["service.ratingBonus", serviceResult.ratingBonus, 23062],
+  ["service.zone4.unchanged", PAYROLL_CONFIG.calculators.service.ratingBonusByZone[4], 14715],
+  ["service.zone5.unchanged", PAYROLL_CONFIG.calculators.service.ratingBonusByZone[5], 11935],
+  ...monoserviceZoneChecks,
   ["service.levelBonus", serviceResult.levelBonus, 5574],
   ["service.nightPay", serviceResult.nightPay, 302.957576],
   ["service.doublePay", serviceResult.doublePay, 2909.372727],
